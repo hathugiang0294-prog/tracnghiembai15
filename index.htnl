@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toán 7 - Bài 15: Các trường hợp bằng nhau của tam giác vuông</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.MathJax = {
+            tex: { 
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                enableMenu: false
+            },
+            chtml: { fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2' },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    window.mathjaxReady = true;
+                    window.renderMath();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #f8fafc;
+            font-family: 'Quicksand', sans-serif;
+            overscroll-behavior-y: contain;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100dvh;
+            background: var(--bg-gradient);
+            display: flex;
+            flex-direction: column;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        header {
+            flex-shrink: 0;
+            padding: 8px 8px 0 8px;
+        }
+
+        .scrollable-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            scrollbar-width: none;
+        }
+
+        .scrollable-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+        }
+
+        .title-clear {
+            color: #000000;
+            font-weight: 900;
+            text-shadow: none;
+            filter: none;
+        }
+
+        .opt-box {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left-width: 4px;
+            background: white;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            margin-bottom: 4px;
+        }
+        
+        .opt-A { border-color: #3b82f6; box-shadow: 0 4px 0px 0px rgba(59, 130, 246, 0.2); }
+        .opt-A:active { transform: translateY(2px); box-shadow: 0 1px 0px 0px rgba(59, 130, 246, 0.2); }
+        .opt-A .opt-num { background: #3b82f6; color: white; }
+
+        .opt-B { border-color: #10b981; box-shadow: 0 4px 0px 0px rgba(16, 185, 129, 0.2); }
+        .opt-B:active { transform: translateY(2px); box-shadow: 0 1px 0px 0px rgba(16, 185, 129, 0.2); }
+        .opt-B .opt-num { background: #10b981; color: white; }
+
+        .opt-C { border-color: #8b5cf6; box-shadow: 0 4px 0px 0px rgba(139, 92, 246, 0.2); }
+        .opt-C:active { transform: translateY(2px); box-shadow: 0 1px 0px 0px rgba(139, 92, 246, 0.2); }
+        .opt-C .opt-num { background: #8b5cf6; color: white; }
+
+        .opt-D { border-color: #f59e0b; box-shadow: 0 4px 0px 0px rgba(245, 158, 11, 0.2); }
+        .opt-D:active { transform: translateY(2px); box-shadow: 0 1px 0px 0px rgba(245, 158, 11, 0.2); }
+        .opt-D .opt-num { background: #f59e0b; color: white; }
+
+        .opt-box.correct { background: #f0fdf4 !important; border-color: #16a34a !important; box-shadow: 0 4px 0px 0px rgba(22, 163, 74, 0.3) !important; }
+        .opt-box.wrong { background: #fef2f2 !important; border-color: #dc2626 !important; box-shadow: 0 4px 0px 0px rgba(220, 38, 38, 0.3) !important; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-ui { animation: slideIn 0.3s ease-out forwards; }
+
+        #toast {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            transition: transform 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 100;
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+
+        .mathjax-container {
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .history-item:last-child { border-bottom: none; }
+
+        .analysis-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            background: #fff;
+            border: 1px solid #bfdbfe;
+        }
+        .analysis-header {
+            background: #eff6ff;
+            padding: 10px 14px;
+            border-bottom: 2px solid #bfdbfe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- 1️⃣ & 2️⃣ CSS CHO BADGE VÀ ICON ĐÁP ÁN --- */
+        .status-badge {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 800;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+        .status-badge.correct { display: inline-flex; background: #22c55e; color: white; }
+        .status-badge.wrong { display: inline-flex; background: #ef4444; color: white; }
+
+        .opt-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+        }
+        .opt-box.correct .opt-icon-correct { display: block; color: #16a34a; }
+        .opt-box.wrong .opt-icon-wrong { display: block; color: #dc2626; }
+
+        /* --- 3️⃣ BIỂU ĐỒ NĂNG LỰC --- */
+        .comp-bar-container {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .comp-bar {
+            height: 100%;
+            transition: width 1s ease-in-out;
+        }
+
+        /* --- 4️⃣ HINT CARD --- */
+        #hint-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="px-5 py-2.5 rounded-full text-white font-bold shadow-xl text-xs whitespace-nowrap"></div>
+
+<div id="hint-modal">
+    <div class="glass-card w-full max-w-sm p-6 border-t-8 border-amber-500 shadow-2xl">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-3xl">💡</span>
+            <h2 class="text-lg font-black text-amber-900 uppercase">Gợi ý kiến thức</h2>
+        </div>
+        <div id="hint-content" class="text-sm font-medium text-slate-700 space-y-3 leading-relaxed">
+            <!-- Nội dung gợi ý sẽ render ở JS -->
+        </div>
+        <button onclick="closeHint()" class="w-full mt-6 bg-amber-600 text-white py-3 rounded-xl font-bold uppercase shadow-lg">Đã hiểu, làm tiếp nào!</button>
+    </div>
+</div>
+
+<div class="app-container">
+    <header>
+        <div class="glass-card p-4 border-b-4 border-blue-700 shadow-md">
+            <div class="flex justify-between items-start gap-3">
+                <div class="flex-1">
+                    <span class="inline-block px-2 py-0.5 bg-blue-700 text-white text-[10px] font-black rounded uppercase mb-2">BÀI TẬP TOÁN 7</span>
+                    <h1 class="title-clear text-[18px] md:text-[20px] leading-[1.3] uppercase tracking-tight">
+                        Bài 15. Các trường hợp bằng nhau của tam giác vuông
+                    </h1>
+                </div>
+                <div id="score-badge" class="bg-blue-800 text-white px-3 py-2 rounded-2xl shadow-lg shrink-0 text-center min-w-[70px] border-2 border-blue-600">
+                    <div class="opacity-90 text-[8px] font-black uppercase tracking-tighter leading-none mb-1">ĐIỂM SỐ</div>
+                    <div class="text-[20px] font-black leading-none">0</div>
+                </div>
+            </div>
+            
+            <div class="mt-4 relative w-full bg-slate-300 h-3 rounded-full overflow-hidden mb-1.5">
+                <div id="prog-fill" class="h-full bg-blue-700 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-black text-slate-800 uppercase">
+                <span id="prog-text">Câu 1/20</span>
+                <span id="prog-perc">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="scrollable-content">
+        <main id="quiz-ui" class="flex-grow flex flex-col">
+            <div class="glass-card p-5 shadow-lg flex flex-col border border-white">
+                <div id="badge" class="inline-block self-start px-3 py-1 text-[11px] font-black rounded-full mb-4 uppercase tracking-wider shadow-sm"></div>
+                
+                <div id="question-container" class="animate-ui">
+                    <div class="flex items-center justify-between mb-4 flex-wrap">
+                        <div id="question" class="text-[17px] font-bold text-black leading-snug mathjax-container flex-1"></div>
+                        <!-- 1️⃣ Badge CHÍNH XÁC / SAI RỒI -->
+                        <div id="q-status" class="status-badge"></div>
+                    </div>
+                    <div id="options" class="grid grid-cols-1 gap-3.5"></div>
+                </div>
+
+                <div id="feedback" class="hidden mt-6 space-y-4 animate-ui">
+                    <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl shadow-sm">
+                        <p id="exp-text" class="text-[14px] text-blue-950 leading-relaxed font-bold mathjax-container"></p>
+                    </div>
+                    <button id="next-btn" class="w-full bg-blue-800 text-white py-4 rounded-xl font-black text-[14px] shadow-lg active:scale-95 transition-all uppercase tracking-widest flex items-center justify-center gap-2">
+                        Tiếp tục học
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="h-6"></div>
+        </main>
+
+        <div id="result-ui" class="hidden animate-ui flex flex-col space-y-4 pb-6">
+            <div class="glass-card p-6 text-center shadow-xl border-t-4 border-blue-800">
+                <div class="text-5xl mb-3">🎓</div>
+                <h2 class="text-xl font-black text-black uppercase tracking-tighter">KẾT QUẢ HỌC TẬP</h2>
+                
+                <!-- 3️⃣ Biểu đồ năng lực -->
+                <div class="my-6 grid grid-cols-1 gap-4 text-left">
+                    <div>
+                        <div class="flex justify-between text-[10px] font-bold uppercase text-blue-700">
+                            <span>Nhận biết</span>
+                            <span id="perc-nb">0%</span>
+                        </div>
+                        <div class="comp-bar-container"><div id="bar-nb" class="comp-bar bg-blue-500" style="width: 0%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] font-bold uppercase text-orange-600">
+                            <span>Thông hiểu</span>
+                            <span id="perc-th">0%</span>
+                        </div>
+                        <div class="comp-bar-container"><div id="bar-th" class="comp-bar bg-orange-500" style="width: 0%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] font-bold uppercase text-red-600">
+                            <span>Vận dụng</span>
+                            <span id="perc-vd">0%</span>
+                        </div>
+                        <div class="comp-bar-container"><div id="bar-vd" class="comp-bar bg-red-500" style="width: 0%"></div></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-1 my-4">
+                    <span id="final-score" class="text-6xl font-black text-blue-800">0</span>
+                    <span class="text-2xl font-black text-slate-400">/100</span>
+                </div>
+                <p id="result-msg" class="text-[15px] font-bold text-black mb-8 px-4 leading-tight"></p>
+                
+                <div class="mt-4 mb-8 text-left">
+                    <div class="flex items-center gap-2 mb-4 px-1">
+                        <span class="w-1.5 h-5 bg-blue-700 rounded-full"></span>
+                        <h3 class="text-[12px] font-black text-black uppercase tracking-widest">Lịch sử rèn luyện</h3>
+                    </div>
+                    <div id="history-list" class="bg-white border-2 border-slate-100 rounded-2xl overflow-hidden">
+                    </div>
+                </div>
+
+                <div class="text-left space-y-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-5 bg-orange-600 rounded-full"></span>
+                            <h3 class="text-[12px] font-black text-black uppercase tracking-widest">Nhận xét & Gợi ý cải thiện</h3>
+                        </div>
+                    </div>
+                    <div id="weak-points-analysis" class="space-y-5">
+                    </div>
+                </div>
+            </div>
+            <button onclick="restartQuiz()" class="w-full bg-blue-700 text-white py-4.5 rounded-2xl font-black shadow-xl uppercase tracking-widest text-[13px] active:scale-95 transition-all flex items-center justify-center gap-3">
+                Ôn tập lại từ đầu
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const data = [
+        { id: 1, tag: "Ba trường hợp cơ bản", level: "Nhận biết", q: String.raw`Hai tam giác vuông bằng nhau theo trường hợp hai cạnh góc vuông (c.g.c) khi nào?`, options: [String.raw`Hai cạnh huyền bằng nhau`, String.raw`Hai cặp cạnh góc vuông tương ứng bằng nhau`, String.raw`Một cạnh góc vuông và một góc nhọn bằng nhau`, String.raw`Ba góc bằng nhau`], answer: 1, exp: String.raw`Giải thích: Theo trường hợp cạnh - góc - cạnh, nếu hai cạnh góc vuông của tam giác vuông này bằng hai cạnh góc vuông của tam giác vuông kia thì hai tam giác đó bằng nhau.` },
+        { id: 2, tag: "Ba trường hợp cơ bản", level: "Nhận biết", q: String.raw`Trường hợp bằng nhau "cạnh góc vuông - góc nhọn kề" yêu cầu điều kiện gì?`, options: [String.raw`Cạnh huyền bằng nhau`, String.raw`Góc nhọn bất kỳ bằng nhau`, String.raw`Một cạnh góc vuông và góc nhọn kề cạnh ấy bằng nhau`, String.raw`Hai cạnh góc vuông bằng nhau`], answer: 2, exp: String.raw`Giải thích: Đây thực chất là hệ quả của trường hợp góc - cạnh - góc (g.c.g) áp dụng cho tam giác vuông.` },
+        { id: 3, tag: "Cạnh huyền - góc nhọn", level: "Nhận biết", q: String.raw`Hai tam giác vuông bằng nhau theo trường hợp cạnh huyền - góc nhọn nếu:`, options: [String.raw`Cạnh huyền và một góc nhọn của tam giác này bằng cạnh huyền và một góc nhọn của tam giác kia`, String.raw`Hai cạnh huyền bằng nhau`, String.raw`Hai góc nhọn bằng nhau`, String.raw`Một cạnh góc vuông bằng nhau`], answer: 0, exp: String.raw`Giải thích: Nếu cạnh huyền và một góc nhọn của tam giác vuông này bằng cạnh huyền và một góc nhọn của tam giác vuông kia thì hai tam giác vuông đó bằng nhau.` },
+        { id: 4, tag: "Cạnh huyền - cạnh góc vuông", level: "Nhận biết", q: String.raw`Trường hợp đặc biệt dành riêng cho tam giác vuông là:`, options: [String.raw`Cạnh - cạnh - cạnh`, String.raw`Góc - cạnh - góc`, String.raw`Cạnh huyền - cạnh góc vuông`, String.raw`Góc - góc - góc`], answer: 2, exp: String.raw`Giải thích: Đây là trường hợp bằng nhau đặc biệt chứng minh dựa trên định lý Pythagore.` },
+        { id: 5, tag: "Ba trường hợp cơ bản", level: "Nhận biết", q: String.raw`Trong tam giác vuông, góc giữa hai cạnh góc vuông luôn bằng bao nhiêu độ?`, options: [String.raw`$45^\circ$`, String.raw`$60^\circ$`, String.raw`$90^\circ$`, String.raw`$180^\circ$`], answer: 2, exp: String.raw`Giải thích: Định nghĩa tam giác vuông là tam giác có một góc vuông ($90^\circ$).` },
+        { id: 6, tag: "Cạnh huyền - góc nhọn", level: "Nhận biết", q: String.raw`Cho $\triangle ABC$ vuông tại $A$ và $\triangle DEF$ vuông tại $D$. Biết $BC = EF, \widehat{B} = \widehat{E}$. Kết luận nào đúng?`, options: [String.raw`$\triangle ABC = \triangle DEF$ (c.g.c)`, String.raw`$\triangle ABC = \triangle DEF$ (g.c.g)`, String.raw`$\triangle ABC = \triangle DEF$ (cạnh huyền - góc nhọn)`, String.raw`$\triangle ABC = \triangle DEF$ (cạnh huyền - cạnh góc vuông)` ], answer: 2, exp: String.raw`Giải thích: $BC, EF$ là cạnh huyền; $\widehat{B}, \widehat{E}$ là góc nhọn tương ứng.` },
+        { id: 7, tag: "Cạnh huyền - cạnh góc vuông", level: "Nhận biết", q: String.raw`Cho $\triangle ABC$ vuông tại $A$ và $\triangle MNP$ vuông tại $M$. Nếu $BC = NP$ và $AB = MN$ thì:`, options: [String.raw`$\triangle ABC = \triangle MNP$ (c.g.c)`, String.raw`$\triangle ABC = \triangle MNP$ (cạnh huyền - cạnh góc vuông)`, String.raw`$\triangle ABC = \triangle MNP$ (g.c.g)`, String.raw`Hai tam giác không bằng nhau`], answer: 1, exp: String.raw`Giải thích: $BC, NP$ là cạnh huyền; $AB, MN$ là cạnh góc vuông.` },
+        { id: 8, tag: "Ba trường hợp cơ bản", level: "Nhận biết", q: String.raw`Hệ quả nào sau đây là SAI về sự bằng nhau của hai tam giác vuông?`, options: [String.raw`Hai cạnh góc vuông bằng nhau`, String.raw`Cạnh huyền và một góc nhọn bằng nhau`, String.raw`Cạnh huyền và một cạnh góc vuông bằng nhau`, String.raw`Ba góc tương ứng bằng nhau`], answer: 3, exp: String.raw`Giải thích: Trường hợp góc - góc - góc không đủ để kết luận hai tam giác bằng nhau.` },
+        { id: 9, tag: "Cạnh huyền - góc nhọn", level: "Nhận biết", q: String.raw`Trong trường hợp cạnh huyền - góc nhọn, góc nhọn có cần kề với cạnh huyền không?`, options: [String.raw`Có`, String.raw`Không, vì tổng hai góc nhọn trong tam giác vuông luôn bằng $90^\circ$`, String.raw`Chỉ cần một góc bất kỳ`, String.raw`Cần góc $90^\circ$`], answer: 1, exp: String.raw`Giải thích: Trong tam giác vuông, if biết một góc nhọn, ta suy ra được góc nhọn còn lại, nên góc nhọn nào bằng nhau cũng được.` },
+        { id: 10, tag: "Cạnh huyền - cạnh góc vuông", level: "Nhận biết", q: String.raw`Để chứng minh trường hợp cạnh huyền - cạnh góc vuông, người ta thường sử dụng định lý nào?`, options: [String.raw`Định lý Pythagore`, String.raw`Định lý Thales`, String.raw`Định lý tổng ba góc`, String.raw`Tiên đề Euclid`], answer: 0, exp: String.raw`Giải thích: Nhờ định lý Pythagore, nếu biết cạnh huyền và một cạnh góc vuông, ta tính được cạnh góc vuông còn lại.` },
+        { id: 11, tag: "Ba trường hợp cơ bản", level: "Thông hiểu", q: String.raw`Cho $\triangle ABC$ vuông tại $A$ và $\triangle HIK$ vuông tại $H$. Cần thêm điều kiện gì để hai tam giác bằng nhau theo trường hợp cạnh góc vuông - góc nhọn kề?`, options: [String.raw`$AB = HI, \widehat{B} = \widehat{I}$`, String.raw`$BC = IK, \widehat{B} = \widehat{I}$`, String.raw`$AB = HI, AC = HK$`, String.raw`$\widehat{B} = \widehat{I}, \widehat{C} = \widehat{K}$`], answer: 0, exp: String.raw`Giải thích: $AB, HI$ là cạnh góc vuông, $\widehat{B}, \widehat{I}$ là góc nhọn kề cạnh đó.` },
+        { id: 12, tag: "Cạnh huyền - cạnh góc vuông", level: "Thông hiểu", q: String.raw`Vì sao trường hợp cạnh huyền - cạnh góc vuông lại dẫn đến hai tam giác bằng nhau?`, options: [String.raw`Vì cạnh góc vuông còn lại cũng sẽ bằng nhau (theo Pythagore)`, String.raw`Vì hai góc nhọn kề cạnh đó bằng nhau`, String.raw`Vì chúng có góc vuông`, String.raw`Vì cạnh huyền là cạnh lớn nhất`], answer: 0, exp: String.raw`Giải thích: Khi cạnh huyền và một cạnh góc vuông bằng nhau, bình phương cạnh góc vuông thứ hai của cả hai tam giác là như nhau, dẫn đến cạnh đó bằng nhau.` },
+        { id: 13, tag: "Cạnh huyền - góc nhọn", level: "Thông hiểu", q: String.raw`Cho $\triangle ABC$ cân tại $A$. Kẻ $AH \perp BC$ ($H \in BC$). $\triangle ABH = \triangle ACH$ theo trường hợp nào?`, options: [String.raw`Cạnh - cạnh - cạnh`, String.raw`Cạnh huyền - góc nhọn`, String.raw`Cạnh huyền - cạnh góc vuông`, String.raw`Cả B và C đều đúng`], answer: 3, exp: String.raw`Giải thích: Có $AB = AC$ (cạnh huyền), $\widehat{B} = \widehat{C}$ (góc nhọn) HOẶC $AH$ chung (cạnh góc vuông).` },
+        { id: 14, tag: "Ba trường hợp cơ bản", level: "Thông hiểu", q: String.raw`Nếu hai tam giác vuông có diện tích bằng nhau, chúng có nhất thiết bằng nhau không?`, options: [String.raw`Có`, String.raw`Không`, String.raw`Chỉ khi có cạnh huyền bằng nhau`, String.raw`Chỉ khi là tam giác cân`], answer: 1, exp: String.raw`Giải thích: Ví dụ tam giác vuông có cạnh $2$ và $6$ ($S=6$) và tam giác vuông có cạnh $3$ và $4$ ($S=6$) không bằng nhau.` },
+        { id: 15, tag: "Cạnh huyền - cạnh góc vuông", level: "Thông hiểu", q: String.raw`Điều kiện nào sau đây KHÔNG đủ để kết luận hai tam giác vuông bằng nhau?`, options: [String.raw`Hai cạnh góc vuông bằng nhau`, String.raw`Cạnh huyền và một cạnh góc vuông bằng nhau`, String.raw`Một cạnh góc vuông và một góc nhọn bằng nhau`, String.raw`Một cạnh huyền và một góc vuông bằng nhau`], answer: 3, exp: String.raw`Giải thích: Góc vuông là điều kiện sẵn có, nếu chỉ có thêm cạnh huyền bằng nhau thì chưa đủ (thiếu góc nhọn hoặc cạnh góc vuông nữa).` },
+        { id: 16, tag: "Cạnh huyền - góc nhọn", level: "Thông hiểu", q: String.raw`Cho góc $xOy$. Lấy $A \in Ox, B \in Oy$ sao cho $OA = OB$. Kẻ $AC \perp Oy, BD \perp Ox$. Khi đó $\triangle OAC = \triangle OBD$ theo:`, options: [String.raw`Cạnh - góc - cạnh`, String.raw`Góc - cạnh - góc`, String.raw`Cạnh huyền - góc nhọn`, String.raw`Cạnh huyền - cạnh góc vuông`], answer: 2, exp: String.raw`Giải thích: $OA = OB$ (cạnh huyền), $\widehat{O}$ chung (góc nhọn).` },
+        { id: 17, tag: "Vận dụng", level: "Vận dụng", q: String.raw`Cho $\triangle ABC$ có $AB = AC$. Gọi $M$ là trung điểm $BC$. Kẻ $ME \perp AB, MF \perp AC$. Chứng minh $ME = MF$ dựa vào:`, options: [String.raw`$\triangle BEM = \triangle CFM$ (cạnh huyền - góc nhọn)`, String.raw`$\triangle BEM = \triangle CFM$ (c.g.c)`, String.raw`$\triangle AEM = \triangle AFM$ (g.c.g)`, String.raw`$\triangle ABC$ là tam giác đều`], answer: 0, exp: String.raw`Giải thích: $MB = MC$ (cạnh huyền), $\widehat{B} = \widehat{C}$ (góc nhọn do $\triangle ABC$ cân).` },
+        { id: 18, tag: "Vận dụng", level: "Vận dụng", q: String.raw`Cho tam giác vuông $ABC$ ($A=90^\circ$) có $AB=3cm, BC=5cm$. Tam giác vuông $DEF$ ($D=90^\circ$) có $DE=3cm, DF=4cm$. Hai tam giác này có bằng nhau không?`, options: [String.raw`Có, vì $AC = \sqrt{5^2-3^2} = 4cm$ nên bằng nhau theo c.c.c`, String.raw`Không, vì cạnh huyền khác nhau`, String.raw`Không đủ dữ kiện`, String.raw`Có, vì có một cạnh bằng $3cm$`], answer: 0, exp: String.raw`Giải thích: Áp dụng Pythagore tính được $AC = 4cm$, từ đó hai tam giác có các cặp cạnh tương ứng $3, 4, 5$ nên bằng nhau.` },
+        { id: 19, tag: "Vận dụng", level: "Vận dụng", q: String.raw`Cho tam giác $ABC$ vuông tại $A$. Tia phân giác của góc $B$ cắt $AC$ tại $D$. Kẻ $DE \perp BC$ ($E \in BC$). So sánh $AD$ và $DE$.`, options: [String.raw`$AD > DE$`, String.raw`$AD < DE$`, String.raw`$AD = DE$`, String.raw`Không so sánh được`], answer: 2, exp: String.raw`Giải thích: $\triangle ABD = \triangle EBD$ (cạnh huyền $BD$ chung, góc nhọn $\widehat{B_1} = \widehat{B_2}$), suy ra $AD = DE$.` },
+        { id: 20, tag: "Vận dụng", level: "Vận dụng", q: String.raw`Để chia một tam giác cân thành hai tam giác vuông bằng nhau, ta cần kẻ đường gì?`, options: [String.raw`Đường trung tuyến ứng với cạnh đáy`, String.raw`Đường phân giác của góc ở đỉnh`, String.raw`Đường cao ứng với cạnh đáy`, String.raw`Tất cả các phương án trên`], answer: 3, exp: String.raw`Giải thích: Trong tam giác cân, đường cao, trung tuyến và phân giác xuất phát từ đỉnh đối diện cạnh đáy trùng nhau, chia tam giác thành 2 tam giác vuông bằng nhau.` }
+    ];
+
+    const analysisMap = {
+        "Ba trường hợp cơ bản": {
+            mistake: String.raw`Nhầm lẫn giữa các cạnh và góc tương ứng, hoặc quên rằng góc vuông đã là một yếu tố cố định.`,
+            key: String.raw`Hai tam giác vuông bằng nhau khi có: **2 cạnh góc vuông** bằng nhau, hoặc **1 cạnh góc vuông - 1 góc nhọn kề** bằng nhau.`,
+            advice: String.raw`Hãy coi tam giác vuông là trường hợp đặc biệt của tam giác thường, nơi góc giữa hai cạnh luôn là $90^\circ$.`
+        },
+        "Cạnh huyền - góc nhọn": {
+            mistake: String.raw`Nhầm cạnh huyền với cạnh góc vuông, hoặc chọn hai góc nhọn không tương ứng.`,
+            key: String.raw`Chỉ cần **Cạnh huyền** và **1 góc nhọn bất kỳ** của hai tam giác vuông bằng nhau.`,
+            advice: String.raw`Đây là trường hợp hay dùng nhất để chứng minh các đoạn thẳng bằng nhau trong tam giác cân/góc phân giác.`
+        },
+        "Cạnh huyền - cạnh góc vuông": {
+            mistake: String.raw`Cố gắng tìm thêm một góc nhọn trong khi đã có đủ dữ kiện về hai cạnh.`,
+            key: String.raw`Nếu **Cạnh huyền** và **1 cạnh góc vuông** bằng nhau thì hai tam giác bằng nhau (theo hệ quả Pythagore).`,
+            advice: String.raw`Khi thấy đề bài cho độ dài cạnh huyền và một cạnh khác, hãy nghĩ ngay đến trường hợp này.`
+        },
+        "Vận dụng": {
+            mistake: String.raw`Không nhận ra các tam giác vuông ẩn trong hình vẽ hoặc không biết kẻ thêm đường phụ (đường cao).`,
+            key: String.raw`Sử dụng tính chất tam giác cân, đường phân giác để tạo ra các cặp tam giác vuông bằng nhau.`,
+            advice: String.raw`Luôn kiểm tra xem có cạnh chung (thường là cạnh huyền) hoặc góc chung nào không.`
+        }
+    };
+
+    let current = 0; 
+    let score = 0;
+    let isLocked = false;
+    let wrongAnswers = [];
+    let history = JSON.parse(localStorage.getItem('quiz_history_bai15_tgvuong') || '[]');
+
+    /* --- 4️⃣ NHÁNH LOGIC SƯ PHẠM --- */
+    let consecutiveCorrect = 0;
+    let consecutiveWrongNB = 0;
+
+    const hints = {
+        "Nhận biết": [
+            "Kiến thức cốt lõi: 2 tam giác vuông bằng nhau chỉ cần 2 yếu tố (thay vì 3 như tam giác thường) vì đã có sẵn góc 90 độ.",
+            "Cách nhận dạng: Kiểm tra xem các cạnh/góc đề cho là Cạnh Huyền hay Cạnh Góc Vuông.",
+            "Mẹo nhớ: Huyền - Nhọn, Huyền - Cạnh GV, 2 Cạnh GV, Cạnh GV - Nhọn kề."
+        ]
+    };
+
+    window.renderMath = function() {
+        if (window.mathjaxReady && window.MathJax && MathJax.typesetPromise) {
+            MathJax.typesetPromise().catch(err => console.error("MathJax error:", err));
+        }
+    }
+
+    function showToast(msg, isSuccess) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `px-5 py-2.5 rounded-full text-white font-black shadow-2xl text-[11px] show ${isSuccess ? 'bg-emerald-600' : 'bg-rose-600'}`;
+        setTimeout(() => { t.classList.remove('show'); }, 1500);
+    }
+
+    function openHint() {
+        const content = document.getElementById('hint-content');
+        content.innerHTML = hints["Nhận biết"].map(h => `<p>• ${h}</p>`).join('');
+        document.getElementById('hint-modal').style.display = 'flex';
+    }
+
+    function closeHint() {
+        document.getElementById('hint-modal').style.display = 'none';
+        consecutiveWrongNB = 0; // Reset đếm sau khi đã gợi ý
+    }
+
+    function loadQuestion() {
+        isLocked = false;
+        const q = data[current];
+        
+        // Reset 1️⃣ Badge trạng thái
+        const statusBadge = document.getElementById('q-status');
+        statusBadge.className = 'status-badge';
+        statusBadge.innerHTML = '';
+
+        const progress = ((current + 1) / data.length) * 100;
+        document.getElementById('prog-fill').style.width = progress + '%';
+        document.getElementById('prog-text').textContent = `Câu ${current + 1}/${data.length}`;
+        document.getElementById('prog-perc').textContent = Math.round(progress) + '%';
+        
+        const badge = document.getElementById('badge');
+        badge.textContent = q.level;
+        badge.className = q.level === "Nhận biết" ? "inline-block self-start px-3 py-1 bg-blue-100 text-blue-800 text-[10px] font-black rounded-full mb-3 uppercase" :
+                            q.level === "Thông hiểu" ? "inline-block self-start px-3 py-1 bg-emerald-100 text-emerald-800 text-[10px] font-black rounded-full mb-3 uppercase" :
+                            "inline-block self-start px-3 py-1 bg-amber-100 text-amber-800 text-[10px] font-black rounded-full mb-3 uppercase";
+
+        document.getElementById('question').innerHTML = q.q;
+        
+        const optContainer = document.getElementById('options');
+        optContainer.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        
+        q.options.forEach((o, i) => {
+            const btn = document.createElement('div');
+            btn.className = `opt-box opt-${letters[i]} flex items-center p-4 rounded-xl cursor-pointer border border-slate-100`;
+            // 2️⃣ Thêm icon ✔/✖ ẩn
+            btn.innerHTML = `
+                <div class="opt-num w-9 h-9 rounded-lg flex items-center justify-center font-black text-[14px] mr-3 shrink-0 shadow-md">${letters[i]}</div>
+                <div class="text-[15px] font-bold text-slate-800 pr-10">${o}</div>
+                <span class="opt-icon opt-icon-correct">✔</span>
+                <span class="opt-icon opt-icon-wrong">✖</span>
+            `;
+            btn.onclick = () => select(i);
+            optContainer.appendChild(btn);
+        });
+
+        document.getElementById('feedback').classList.add('hidden');
+        window.renderMath();
+    }
+
+    function select(idx) {
+        if (isLocked) return;
+        isLocked = true;
+        
+        const q = data[current];
+        const options = document.querySelectorAll('.opt-box');
+        const statusBadge = document.getElementById('q-status');
+
+        if (idx === q.answer) {
+            score += 5;
+            consecutiveCorrect++;
+            consecutiveWrongNB = 0;
+            options[idx].classList.add('correct');
+            document.getElementById('score-badge').querySelector('.text-\\[20px\\]').textContent = score;
+            showToast("Tuyệt vời! +5 điểm", true);
+            
+            statusBadge.className = 'status-badge correct';
+            statusBadge.innerHTML = '<span>✔</span> CHÍNH XÁC';
+        } else {
+            consecutiveCorrect = 0;
+            if (q.level === "Nhận biết") consecutiveWrongNB++;
+            
+            options[idx].classList.add('wrong');
+            options[q.answer].classList.add('correct');
+            wrongAnswers.push(q);
+            showToast("Sai rồi, hãy xem kỹ nhé", false);
+
+            statusBadge.className = 'status-badge wrong';
+            statusBadge.innerHTML = '<span>✖</span> SAI RỒI';
+
+            if (consecutiveWrongNB >= 2) {
+                setTimeout(openHint, 800);
+            }
+        }
+
+        document.getElementById('exp-text').innerHTML = q.exp;
+        document.getElementById('feedback').classList.remove('hidden');
+        window.renderMath();
+    }
+
+    function saveScoreToStorage(finalScore) {
+        let scores = JSON.parse(localStorage.getItem("math7_scores") || "{}");
+        scores["15"] = {
+            "score": finalScore,
+            "time": Date.now()
+        };
+        localStorage.setItem("math7_scores", JSON.stringify(scores));
+    }
+
+    function showResult() {
+        document.getElementById('quiz-ui').classList.add('hidden');
+        document.getElementById('result-ui').classList.remove('hidden');
+        
+        const finalScore = score;
+        document.getElementById('final-score').textContent = finalScore;
+        saveScoreToStorage(finalScore);
+        
+        // Cập nhật lịch sử
+        history.unshift({ score: finalScore, date: new Date().toLocaleString('vi-VN') });
+        history = history.slice(0, 5);
+        localStorage.setItem('quiz_history_bai15_tgvuong', JSON.stringify(history));
+        
+        let msg = "";
+        if (finalScore >= 90) msg = "Xuất sắc! Bạn đã nắm vững toàn bộ các trường hợp bằng nhau của tam giác vuông.";
+        else if (finalScore >= 70) msg = "Làm tốt lắm! Bạn chỉ cần chú ý kỹ hơn ở một vài trường hợp vận dụng thực tế.";
+        else if (finalScore >= 50) msg = "Khá tốt. Hãy ôn tập lại các hệ quả đặc biệt như cạnh huyền - cạnh góc vuông.";
+        else msg = "Cố gắng lên! Hãy đọc kỹ lý thuyết về các trường hợp đặc biệt của tam giác vuông và làm lại nhé.";
+        document.getElementById('result-msg').textContent = msg;
+
+        // 3️⃣ Xử lý biểu đồ năng lực & Phân tích
+        const tags = ["Ba trường hợp cơ bản", "Cạnh huyền - góc nhọn", "Cạnh huyền - cạnh góc vuông", "Vận dụng"];
+        const stats = {};
+        tags.forEach(t => stats[t] = { total: 0, correct: 0 });
+        
+        data.forEach((q, i) => {
+            stats[q.tag].total++;
+            const isWrong = wrongAnswers.find(w => w.id === q.id);
+            if (!isWrong) stats[q.tag].correct++;
+        });
+
+        // Map Tag sang UI
+        const tagMap = {
+            "Ba trường hợp cơ bản": { p: "perc-nb", b: "bar-nb" },
+            "Cạnh huyền - góc nhọn": { p: "perc-th", b: "bar-th" },
+            "Vận dụng": { p: "perc-vd", b: "bar-vd" }
+        };
+
+        // Tính toán & Hiển thị
+        Object.keys(tagMap).forEach(key => {
+            const perc = Math.round((stats[key].correct / stats[key].total) * 100);
+            document.getElementById(tagMap[key].p).textContent = perc + "%";
+            document.getElementById(tagMap[key].b).style.width = perc + "%";
+        });
+
+        // Danh sách phân tích lỗi sai
+        const weakAnalysis = document.getElementById('weak-points-analysis');
+        weakAnalysis.innerHTML = '';
+        
+        const uniqueWrongTags = [...new Set(wrongAnswers.map(q => q.tag))];
+        
+        if (uniqueWrongTags.length === 0) {
+            weakAnalysis.innerHTML = `
+                <div class="analysis-card border-green-200">
+                    <div class="analysis-header bg-green-50 border-green-200 text-green-800">
+                        <span>🌟</span> <span class="text-[11px] font-black uppercase">Hoàn hảo</span>
+                    </div>
+                    <div class="p-4 text-sm font-medium text-slate-600 italic">
+                        Bạn không mắc lỗi sai nào. Hãy tiếp tục duy trì phong độ này nhé!
+                    </div>
+                </div>
+            `;
+        } else {
+            uniqueWrongTags.forEach(tag => {
+                const info = analysisMap[tag];
+                const card = document.createElement('div');
+                card.className = 'analysis-card';
+                card.innerHTML = `
+                    <div class="analysis-header">
+                        <span class="text-blue-600 font-bold">#</span>
+                        <span class="text-[11px] font-black uppercase text-blue-900">${tag}</span>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div>
+                            <div class="text-[10px] font-black text-rose-500 uppercase mb-1">Lỗi thường gặp</div>
+                            <div class="text-sm font-bold text-slate-800 leading-tight">${info.mistake}</div>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400">
+                            <div class="text-[10px] font-black text-blue-700 uppercase mb-1">Bí kíp ghi nhớ</div>
+                            <div class="text-[13px] font-medium text-blue-900 leading-relaxed mathjax-container">${info.key}</div>
+                        </div>
+                    </div>
+                `;
+                weakAnalysis.appendChild(card);
+            });
+        }
+
+        // Render Lịch sử
+        const histContainer = document.getElementById('history-list');
+        histContainer.innerHTML = history.map(h => `
+            <div class="history-item">
+                <span class="text-[12px] font-bold text-slate-500">${h.date}</span>
+                <span class="text-[14px] font-black text-blue-700">${h.score}đ</span>
+            </div>
+        `).join('');
+
+        window.renderMath();
+    }
+
+    function restartQuiz() {
+        current = 0;
+        score = 0;
+        wrongAnswers = [];
+        consecutiveCorrect = 0;
+        consecutiveWrongNB = 0;
+        document.getElementById('score-badge').querySelector('.text-\\[20px\\]').textContent = '0';
+        document.getElementById('result-ui').classList.add('hidden');
+        document.getElementById('quiz-ui').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    document.getElementById('next-btn').onclick = () => {
+        current++;
+        if (current < data.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    };
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
